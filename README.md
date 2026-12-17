@@ -185,12 +185,13 @@ Os testes sobem a API contra um Postgres descartável (Testcontainers), do HTTP 
 
 ## Como a IA foi usada no desenvolvimento
 
-O projeto foi desenvolvido com o **Claude Code**: eu defini o rumo e as decisões, e a IA escreveu a maior parte do código.
+Usei o Claude Code como apoio no desenvolvimento, como validador do que eu ia construindo e nas correções do front-end. As decisões foram minhas.
 
 - **Decisões minhas:** usar a stack que já conheço de produção, PostgreSQL em vez de um serviço proprietário, tudo em um repositório só, o modelo de IA mais barato e o projeto rodando sem depender de conta ou senha minha.
 - **Trabalho em etapas:** modelo de dados e API, depois tempo real, telas, IA, Docker e, por fim, testes.
-- **Verificação além de compilar:** a API foi testada com requisições e o fluxo completo no navegador, com simulador e CRM abertos, inclusive rodando no Docker e derrubando a API no meio.
-- **Problemas encontrados testando:** o tempo real desistia de reconectar após uma queda longa, e mensagens simultâneas de um telefone novo retornavam erro 500. O segundo caso foi reproduzido em um teste que falhava antes da correção.
+- **IA como validador:** cada etapa foi revisada antes de seguir para a próxima. Além de compilar, o fluxo foi testado com requisições e no navegador, com simulador e CRM abertos lado a lado, rodando no Docker e com a API derrubada no meio.
+- **Correções no front-end:** o tempo real desistia de reconectar depois de uma queda longa, e uma troca rápida de conversa no CRM podia mostrar as mensagens de um cliente na conversa de outro. Os dois foram reproduzidos e corrigidos.
+- **Correção no back-end:** mensagens simultâneas de um telefone novo retornavam erro 500. O caso foi reproduzido em um teste que falhava antes da correção.
 
 ## O que eu faria com mais tempo
 
