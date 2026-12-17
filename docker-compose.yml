@@ -1,0 +1,46 @@
+# Sobe o projeto inteiro: banco, API e front.
+#   docker compose up --build
+#   CRM: http://localhost:3000/crm   Simulador: http://localhost:3000/whatsapp   Swagger: http://localhost:5080/swagger
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: whatsapp_crm
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d whatsapp_crm"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend/WhatsappCrm.Api
+    environment:
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=whatsapp_crm;Username=postgres;Password=postgres"
+      Cors__Origins__0: "http://localhost:3000"
+      Seed__Demo: "true"                          # conversas de exemplo, só se o banco estiver vazio
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}" # opcional: lida do arquivo .env (fora do git)
+    ports:
+      - "5080:8080"
+    depends_on:
+      db:
+        condition: service_healthy   # as migrations rodam na subida da API, o banco precisa estar pronto
+    restart: on-failure
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # Endereço que o NAVEGADOR usa para falar com a API (por isso localhost, e não "api").
+        NEXT_PUBLIC_API_URL: "http://localhost:5080"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
